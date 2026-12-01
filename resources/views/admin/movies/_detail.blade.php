@@ -1,7 +1,7 @@
 <div class="row g-3 text-white">
     <div class="col-md-4">
         <div class="card p-3 bg-dark text-white border-secondary">
-            <img src="{{ $movie->image_path ?: asset('images/movieavatar.webp') }}" alt="{{ $movie->title }}" class="img-fluid rounded-3 w-100" onerror="this.onerror=null;this.src='{{ asset('images/movieavatar.webp') }}';">
+            <img src="{{ $movie->image_path ? asset($movie->image_path) : asset('images/movieavatar.webp') }}" alt="{{ $movie->title }}" class="img-fluid rounded-3 w-100" onerror="this.onerror=null;this.src='{{ asset('images/movieavatar.webp') }}';">
         </div>
     </div>
     <div class="col-md-8">
@@ -20,7 +20,7 @@
                         @foreach($movie->showtimes as $showtime)
                             <li class="list-group-item bg-dark border-secondary text-white p-2">
                                 <span class="fw-bold">{{ $showtime->start_time ? $showtime->start_time->format('H:i - d/m/Y') : '' }}</span>
-                                <div class="small text-white-50">Phòng #{{ $showtime->room_id }} | Giá chuẩn: {{ number_format($showtime->price_standard, 0, ',', '.') }} đ</div>
+                                <div class="small text-white-50">{{ $showtime->room?->name ?? 'Phòng #' . $showtime->room_id }} | Giá chuẩn: {{ number_format($showtime->price_standard, 0, ',', '.') }} đ</div>
                             </li>
                         @endforeach
                     </ul>

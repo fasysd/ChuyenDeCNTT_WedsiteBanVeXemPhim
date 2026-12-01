@@ -56,6 +56,7 @@
                         <span class="badge bg-secondary">{{ $movie->showtimes_count ?? 0 }}</span>
                     </td>
                     <td class="text-end">
+                        <a href="{{ route('admin.movies.show', $movie) }}" class="btn btn-sm btn-outline-info me-1">Xem</a>
                         <a href="{{ route('admin.movies.edit', $movie) }}" class="btn btn-sm btn-outline-primary me-1">Sửa</a>
                         <form action="{{ route('admin.movies.destroy', $movie) }}" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phim này?')">
                             @csrf

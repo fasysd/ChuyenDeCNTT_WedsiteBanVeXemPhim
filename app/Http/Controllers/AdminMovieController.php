@@ -74,7 +74,10 @@ class AdminMovieController extends Controller
 
     public function show(Request $request, Movie $movie)
     {
-        $movie->load('showtimes');
+        $movie->load([
+            'showtimes' => fn ($q) => $q->orderByDesc('start_time'),
+            'showtimes.room',
+        ]);
 
         if ($request->query('modal')) {
             return view('admin.movies._detail', compact('movie'));
