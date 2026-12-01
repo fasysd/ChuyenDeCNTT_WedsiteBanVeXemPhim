@@ -28,12 +28,6 @@ class AccountController extends Controller
         $user = Auth::user();
 
         $validated = $request->validate([
-            'username' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('users', 'username')->ignore($user->id),
-            ],
             'email' => [
                 'required',
                 'email',

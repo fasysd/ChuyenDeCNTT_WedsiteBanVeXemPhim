@@ -19,6 +19,7 @@
                 <th>Phim</th>
                 <th>Phòng</th>
                 <th>Ghế</th>
+                <th>Thời gian chiếu</th>
                 <th>Giá vé</th>
                 <th>Trạng thái</th>
                 <th>Hành động</th>
@@ -53,6 +54,7 @@
                             {{ $ticket->seat?->label ?? 'N/A' }}
                         </span>
                     </td>
+                    <td>{{ $ticket->showtime ? \Carbon\Carbon::parse($ticket->showtime->start_time)->format('H:i - d/m/Y') : 'N/A' }}</td>
                     <td>{{ number_format($ticket->final_price, 0, ',', '.') }} đ</td>
                     <td>
                         <span class="badge {{ $badgeClass }}">{{ $statusText }}</span>
@@ -65,7 +67,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="text-center py-4 text-muted">Chưa có vé nào trên hệ thống.</td>
+                    <td colspan="9" class="text-center py-4 text-muted">Chưa có vé nào trên hệ thống.</td>
                 </tr>
             @endforelse
         </tbody>

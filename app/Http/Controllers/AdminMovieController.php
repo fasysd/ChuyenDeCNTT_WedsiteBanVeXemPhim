@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Movie;
+use App\Models\Showtime;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,9 +19,8 @@ class AdminMovieController extends Controller
             ->orderBy('release_date', 'desc')
             ->get();
 
-        $currentShowings = Movie::whereHas('showtimes', function ($query) use ($now) {
-            $query->where('start_time', '<=', $now)
-                ->where('end_time', '>=', $now);
+        $todayMovies = Movie::whereHas('showtimes', function ($query) {
+            $query->whereDate('start_time', today());
         })
         ->with('showtimes')
         ->orderBy('release_date', 'desc')
@@ -36,7 +36,9 @@ class AdminMovieController extends Controller
         ->orderBy('release_date', 'asc')
         ->get();
 
-        return view('admin.home', compact('movies', 'currentShowings', 'upcomingMovies'));
+        $totalShowtimes = Showtime::count();
+
+        return view('admin.home', compact('movies', 'todayMovies', 'upcomingMovies', 'totalShowtimes'));
     }
 
     public function index(Request $request)

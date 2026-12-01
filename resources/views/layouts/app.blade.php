@@ -67,7 +67,7 @@
                             @elseif(Auth::user()->isStaff())
                                 <li>
                                     <a class="dropdown-item" href="{{ route('staff.bookings') }}">
-                                        Danh sách đặt vé
+                                        Xem danh sách vé
                                     </a>
                                 </li>
                                 <li>

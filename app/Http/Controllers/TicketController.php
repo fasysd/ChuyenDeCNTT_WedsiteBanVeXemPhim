@@ -21,13 +21,13 @@ class TicketController extends Controller
     /**
      * Danh sách đơn đặt vé và vé của người dùng đang đăng nhập
      */
-    public function index()
+    public function index(Request $request)
     {
         // Tự động giải phóng các đơn giữ chỗ đã quá hạn 10 phút trước khi hiển thị
         Booking::releaseExpiredBookings();
 
-        // Lấy danh sách Booking kèm đầy đủ thông tin vé, ghế, phim, phòng, thanh toán và hoàn tiền
-        $bookings = Booking::with([
+        // Lấy toàn bộ Booking của user để tính số lượng theo trạng thái và lọc
+        $allBookings = Booking::with([
             'ticketDetails.seat',
             'ticketDetails.showtime.movie',
             'ticketDetails.showtime.room',
@@ -38,6 +38,29 @@ class TicketController extends Controller
             ->latest('id')
             ->get();
 
+        $statusCounts = [
+            'all' => $allBookings->count(),
+            'PENDING' => $allBookings->where('status', 'PENDING')->count(),
+            'PAID' => $allBookings->filter(fn ($b) => $b->status === 'PAID' && !$b->hasUsedTickets())->count(),
+            'USED' => $allBookings->filter(fn ($b) => $b->status === 'PAID' && $b->hasUsedTickets())->count(),
+            'CANCELLED' => $allBookings->where('status', 'CANCELLED')->count(),
+            'REFUNDED' => $allBookings->where('status', 'REFUNDED')->count(),
+        ];
+
+        $selectedStatus = strtoupper((string) $request->query('status', 'ALL'));
+        if (!in_array($selectedStatus, ['ALL', 'PENDING', 'PAID', 'USED', 'CANCELLED', 'REFUNDED'], true)) {
+            $selectedStatus = 'ALL';
+        }
+
+        $bookings = match ($selectedStatus) {
+            'PENDING' => $allBookings->where('status', 'PENDING')->values(),
+            'PAID' => $allBookings->filter(fn ($b) => $b->status === 'PAID' && !$b->hasUsedTickets())->values(),
+            'USED' => $allBookings->filter(fn ($b) => $b->status === 'PAID' && $b->hasUsedTickets())->values(),
+            'CANCELLED' => $allBookings->where('status', 'CANCELLED')->values(),
+            'REFUNDED' => $allBookings->where('status', 'REFUNDED')->values(),
+            default => $allBookings,
+        };
+
         // Đồng thời lấy danh sách vé lẻ để phục vụ giao diện danh sách vé
         $tickets = TicketDetail::with(['booking', 'seat', 'showtime.movie', 'showtime.room'])
             ->whereHas('booking', function ($q) {
@@ -46,7 +69,7 @@ class TicketController extends Controller
             ->latest('id')
             ->get();
 
-        return view('user.account.tickets', compact('bookings', 'tickets'));
+        return view('user.account.tickets', compact('bookings', 'tickets', 'statusCounts', 'selectedStatus'));
     }
 
     /**
@@ -279,7 +302,7 @@ class TicketController extends Controller
 
         // 3. Tầng 2: Database Transaction + Pessimistic Lock (ACID Guarantee)
         try {
-            DB::transaction(function () use ($seatIds, $showtime) {
+            $booking = DB::transaction(function () use ($seatIds, $showtime) {
                 // Khóa các bản ghi ghế theo thứ tự để tuần tự hóa giao dịch
                 $seats = Seat::whereIn('id', $seatIds)->orderBy('id')->lockForUpdate()->get();
 
@@ -330,6 +353,8 @@ class TicketController extends Controller
                         ]
                     );
                 }
+
+                return $booking;
             });
         } catch (\DomainException $e) {
             return redirect()
@@ -355,7 +380,7 @@ class TicketController extends Controller
         }
 
         return redirect()
-            ->route('user.account.tickets')
+            ->route('user.account.tickets.show', $booking->id)
             ->with('success', 'Đặt vé thành công! Bạn có 10 phút để thực hiện thanh toán cho đơn vé này.');
     }
 
@@ -447,9 +472,15 @@ class TicketController extends Controller
             }
         }
 
+        if ($result['ok']) {
+            return redirect()
+                ->route('user.account.tickets.show', $id)
+                ->with('success', $result['message']);
+        }
+
         return redirect()
             ->route('user.account.tickets')
-            ->with($result['ok'] ? 'success' : 'error', $result['message']);
+            ->with('error', $result['message']);
     }
 
     /**

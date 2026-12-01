@@ -171,9 +171,12 @@
                                                 <div class="pt-2 border-top border-secondary">
                                                     @if($ticketStatus === 'BOOKED' || $ticketStatus === 'USED')
                                                         <div class="bg-white p-2 rounded text-dark d-inline-block shadow-sm">
-                                                            <div style="font-family: monospace; font-size: 0.95rem; font-weight: bold; padding: 6px; border: 2px dashed #000; letter-spacing: 1px;">
-                                                                QR-CINEGO-{{ $t->id }}
+                                                            <div style="font-family: monospace; font-size: 0.95rem; font-weight: bold; padding: 6px 12px; border: 2px dashed #000; letter-spacing: 1px;">
+                                                                MÃ VÉ: #{{ $t->id }}
                                                             </div>
+                                                        </div>
+                                                        <div class="text-secondary small mt-1">
+                                                            Mã đơn: #{{ $booking->id }}
                                                         </div>
                                                         @if($ticketStatus === 'USED')
                                                             <div class="text-info fw-bold small mt-1">
@@ -307,6 +310,14 @@
                                         @elseif($pendingRefund)
                                             <div class="alert alert-warning mb-0 text-center py-2">
                                                 Yêu cầu hoàn tiền đang chờ Admin xét duyệt
+                                            </div>
+                                        @elseif($booking->refunds->where('status', 'COMPLETED')->first())
+                                            <div class="text-success small text-center">
+                                                Đã được hoàn tiền thành công.
+                                            </div>
+                                        @elseif($booking->hasUsedTickets())
+                                            <div class="text-muted small text-center">
+                                                Vé đã được sử dụng, không thể hoàn tiền.
                                             </div>
                                         @else
                                             <div class="text-muted small text-center">

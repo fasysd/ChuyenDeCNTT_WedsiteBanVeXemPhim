@@ -89,7 +89,9 @@ class TicketConcurrencyTest extends TestCase
             'showtime_id' => $this->showtime->id,
             'seat_ids' => [$this->seat1->id],
         ]);
-        $responseA->assertRedirect(route('user.account.tickets'));
+        $bookingA = Booking::where('user_id', $this->userA->id)->latest('id')->first();
+        $this->assertNotNull($bookingA);
+        $responseA->assertRedirect(route('user.account.tickets.show', $bookingA->id));
         $responseA->assertSessionHas('success');
 
         // User B gửi request đặt cùng ghế 1
@@ -181,11 +183,11 @@ class TicketConcurrencyTest extends TestCase
         ]);
 
         // Đặt vé phải thành công mỹ mãn, không bị vi phạm Unique Constraint
-        $responseB->assertRedirect(route('user.account.tickets'));
-        $responseB->assertSessionHas('success');
-
         $bookingB = Booking::where('user_id', $this->userB->id)->first();
         $this->assertNotNull($bookingB);
+        $responseB->assertRedirect(route('user.account.tickets.show', $bookingB->id));
+        $responseB->assertSessionHas('success');
+
         $this->assertEquals('PENDING', $bookingB->status);
 
         // Vé ghế 1 giờ thuộc về booking của User B với trạng thái HOLDING
@@ -238,7 +240,9 @@ class TicketConcurrencyTest extends TestCase
             'seat_ids' => [$this->seat1->id],
         ]);
 
-        $responseStore->assertRedirect(route('user.account.tickets'));
+        $bookingB = Booking::where('user_id', $this->userB->id)->latest('id')->first();
+        $this->assertNotNull($bookingB);
+        $responseStore->assertRedirect(route('user.account.tickets.show', $bookingB->id));
         $responseStore->assertSessionHas('success');
     }
 

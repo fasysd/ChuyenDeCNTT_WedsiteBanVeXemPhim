@@ -43,23 +43,48 @@
                         </div>
                     @endif
 
+                    {{-- Bộ lọc phân loại theo trạng thái (UC 3.5) --}}
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a href="{{ route('user.account.tickets') }}" class="btn btn-sm {{ $selectedStatus === 'ALL' ? 'btn-warning text-dark fw-bold' : 'btn-outline-light' }}">
+                            Tất cả ({{ $statusCounts['all'] }})
+                        </a>
+                        <a href="{{ route('user.account.tickets', ['status' => 'PENDING']) }}" class="btn btn-sm {{ $selectedStatus === 'PENDING' ? 'btn-warning text-dark fw-bold' : 'btn-outline-warning' }}">
+                            Chờ thanh toán ({{ $statusCounts['PENDING'] }})
+                        </a>
+                        <a href="{{ route('user.account.tickets', ['status' => 'PAID']) }}" class="btn btn-sm {{ $selectedStatus === 'PAID' ? 'btn-success fw-bold' : 'btn-outline-success' }}">
+                            Đã thanh toán ({{ $statusCounts['PAID'] }})
+                        </a>
+                        <a href="{{ route('user.account.tickets', ['status' => 'USED']) }}" class="btn btn-sm {{ $selectedStatus === 'USED' ? 'btn-info text-dark fw-bold' : 'btn-outline-info' }}">
+                            Đã sử dụng ({{ $statusCounts['USED'] }})
+                        </a>
+                        <a href="{{ route('user.account.tickets', ['status' => 'CANCELLED']) }}" class="btn btn-sm {{ $selectedStatus === 'CANCELLED' ? 'btn-danger fw-bold' : 'btn-outline-danger' }}">
+                            Đã hủy ({{ $statusCounts['CANCELLED'] }})
+                        </a>
+                        <a href="{{ route('user.account.tickets', ['status' => 'REFUNDED']) }}" class="btn btn-sm {{ $selectedStatus === 'REFUNDED' ? 'btn-info text-dark fw-bold' : 'btn-outline-light' }}">
+                            Đã hoàn tiền ({{ $statusCounts['REFUNDED'] }})
+                        </a>
+                    </div>
+
                     {{-- Danh sách Đơn đặt vé (Bookings) --}}
                     <div class="mt-4">
                         @forelse($bookings as $booking)
                             @php
                                 $status = $booking->status;
-                                $statusBadge = match($status) {
-                                    'PENDING' => 'bg-warning text-dark',
-                                    'PAID' => 'bg-success',
-                                    'CANCELLED' => 'bg-danger',
-                                    'REFUNDED' => 'bg-info text-dark',
+                                $isUsedBooking = $status === 'PAID' && $booking->hasUsedTickets();
+                                $statusBadge = match(true) {
+                                    $status === 'PENDING' => 'bg-warning text-dark',
+                                    $isUsedBooking => 'bg-info text-dark',
+                                    $status === 'PAID' => 'bg-success',
+                                    $status === 'CANCELLED' => 'bg-danger',
+                                    $status === 'REFUNDED' => 'bg-info text-dark',
                                     default => 'bg-secondary'
                                 };
-                                $statusText = match($status) {
-                                    'PENDING' => 'Chờ thanh toán',
-                                    'PAID' => 'Đã thanh toán',
-                                    'CANCELLED' => 'Đã hủy',
-                                    'REFUNDED' => 'Đã hoàn tiền',
+                                $statusText = match(true) {
+                                    $status === 'PENDING' => 'Chờ thanh toán',
+                                    $isUsedBooking => 'Đã sử dụng',
+                                    $status === 'PAID' => 'Đã thanh toán',
+                                    $status === 'CANCELLED' => 'Đã hủy',
+                                    $status === 'REFUNDED' => 'Đã hoàn tiền',
                                     default => $status
                                 };
 

@@ -129,10 +129,10 @@ class AdminShowtimeController extends Controller
     public function update(Request $request, int $id)
     {
         $request->validate([
-            'movie_id' => 'required|integer',
-            'room_id' => 'required|integer',
+            'movie_id' => 'required|exists:movies,id',
+            'room_id' => 'required|exists:rooms,id',
             'start_time' => 'required|date',
-            'end_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
             'price_standard' => 'required|numeric|min:0'
         ]);
 

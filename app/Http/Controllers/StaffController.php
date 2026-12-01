@@ -59,7 +59,8 @@ class StaffController extends Controller
             $filters = $request->session()->get('staff_tickets_filters', $defaultFilters);
         }
 
-        $query = $filters['q'] ?? '';
+        $rawQuery = $filters['q'] ?? '';
+        $query = ltrim($rawQuery, '#');
         $statusFilter = $filters['status'] ?? 'BOOKED';
         $movieIdFilter = $filters['movie_id'] ?? '';
         $showtimeIdFilter = $filters['showtime_id'] ?? '';
@@ -72,8 +73,9 @@ class StaffController extends Controller
 
         $matchedTickets = collect();
         $ticket = null;
+        $isCodeSearch = $query !== '' && ctype_digit($query);
 
-        if ($query !== '' && ctype_digit($query)) {
+        if ($isCodeSearch) {
             $matchedTickets = TicketDetail::with(['booking.user', 'showtime.movie', 'seat', 'showtime.room'])
                 ->where(function ($builder) use ($query) {
                     $builder->where('id', (int) $query)
@@ -148,6 +150,7 @@ class StaffController extends Controller
             'tickets',
             'ticket',
             'matchedTickets',
+            'isCodeSearch',
             'query',
             'statusFilter',
             'movieIdFilter',

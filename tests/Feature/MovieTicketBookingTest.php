@@ -151,7 +151,9 @@ class MovieTicketBookingTest extends TestCase
             'seat_ids' => [$seatStandard->id, $seatVip->id],
         ]);
 
-        $responseStore->assertRedirect(route('user.account.tickets'));
+        $booking = \App\Models\Booking::where('user_id', $customer->id)->latest('id')->first();
+        $this->assertNotNull($booking);
+        $responseStore->assertRedirect(route('user.account.tickets.show', $booking->id));
         $responseStore->assertSessionHas('success');
 
         // Kiểm tra database: 1 đơn đặt hàng có tổng tiền 220000
@@ -229,7 +231,7 @@ class MovieTicketBookingTest extends TestCase
             'payment_method' => 'E_WALLET',
         ]);
 
-        $responsePayBooking->assertRedirect(route('user.account.tickets'));
+        $responsePayBooking->assertRedirect(route('user.account.tickets.show', $booking->id));
         $responsePayBooking->assertSessionHas('success');
 
         // Kiểm tra Booking đã sang PAID

@@ -5,8 +5,8 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="mb-1 text-light fw-bold">Tra cứu & Soát vé</h3>
-        <p class="text-muted mb-0">Nhập mã vé hoặc mã đơn đặt để kiểm tra thông tin và soát vé cho khách hàng.</p>
+        <h3 class="mb-1 text-light fw-bold">Tra cứu &amp; Soát vé</h3>
+        <p class="text-muted mb-0">Nhập mã vé, mã đơn đặt hoặc thông tin khách hàng để kiểm tra và soát vé vào rạp.</p>
     </div>
 </div>
 
@@ -116,8 +116,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-@if($query !== '')
-    <h4 class="text-light mb-3">Kết quả tìm kiếm cho: "{{ $query }}" ({{ $matchedTickets->count() }} vé)</h4>
+@if($isCodeSearch)
+    <h4 class="text-light mb-3">Kết quả tra cứu mã "{{ $query }}" ({{ $matchedTickets->count() }} vé)</h4>
     @forelse($matchedTickets as $matchedTicket)
         <div class="card p-4 border-info mb-3">
             <div class="row align-items-center">
@@ -141,7 +141,13 @@ document.addEventListener('DOMContentLoaded', function () {
     @endforelse
 @endif
 
-<h5 class="text-light mb-3">Vé mới đặt gần đây</h5>
+<h5 class="text-light mb-3">
+    @if($query !== '' && !$isCodeSearch)
+        Kết quả tìm kiếm cho "{{ $query }}" ({{ $tickets->count() }} vé)
+    @else
+        Danh sách vé ({{ $tickets->count() }} vé)
+    @endif
+</h5>
 <div class="table-responsive rounded-4 shadow-sm">
     <table class="table table-hover align-middle mb-0">
         <thead class="table-light">
@@ -149,7 +155,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 <th>Mã vé</th>
                 <th>Khách hàng</th>
                 <th>Phim</th>
+                <th>Phòng</th>
                 <th>Ghế</th>
+                <th>Thời gian chiếu</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
             </tr>
@@ -160,7 +168,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     <td><strong>#{{ $t->id }}</strong></td>
                     <td>{{ $t->booking?->user->full_name ?: $t->booking?->user->username ?: 'N/A' }}</td>
                     <td>{{ $t->showtime?->movie?->title ?? 'N/A' }}</td>
+                    <td>{{ $t->showtime?->room?->name ?? 'N/A' }}</td>
                     <td>{{ $t->seat?->label }}</td>
+                    <td>{{ $t->showtime ? \Carbon\Carbon::parse($t->showtime->start_time)->format('H:i - d/m/Y') : 'N/A' }}</td>
                     <td>
                         <span class="badge bg-secondary">{{ $statuses[$t->status] ?? $t->status }}</span>
                     </td>
@@ -170,7 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="text-center py-3 text-muted">Chưa có vé nào.</td>
+                    <td colspan="8" class="text-center py-3 text-muted">Không có vé nào phù hợp.</td>
                 </tr>
             @endforelse
         </tbody>

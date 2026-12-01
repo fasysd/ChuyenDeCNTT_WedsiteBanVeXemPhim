@@ -129,18 +129,16 @@ class AdminRevenueController extends Controller
         $movieStatsQuery = TicketDetail::query()
             ->join('showtimes', 'ticket_details.showtime_id', '=', 'showtimes.id')
             ->join('bookings', 'ticket_details.booking_id', '=', 'bookings.id')
-            ->whereIn('ticket_details.status', ['BOOKED', 'USED'])
-            ->where('bookings.status', 'PAID');
-
-        if ($startDate && $endDate) {
-            $movieStatsQuery->whereExists(function ($sub) use ($startDate, $endDate) {
+            ->whereExists(function ($sub) use ($startDate, $endDate) {
                 $sub->select(DB::raw(1))
                     ->from('payments')
                     ->whereColumn('payments.booking_id', 'bookings.id')
-                    ->where('payments.status', 'PAID')
-                    ->whereBetween('payments.paid_at', [$startDate, $endDate]);
+                    ->where('payments.status', 'PAID');
+
+                if ($startDate && $endDate) {
+                    $sub->whereBetween('payments.paid_at', [$startDate, $endDate]);
+                }
             });
-        }
 
         if ($movieId) {
             $movieStatsQuery->where('showtimes.movie_id', $movieId);

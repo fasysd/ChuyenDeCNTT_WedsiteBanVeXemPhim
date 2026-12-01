@@ -54,10 +54,10 @@
 
                 <nav class="nav flex-column">
                     <a class="nav-link {{ request()->routeIs('staff.bookings') ? 'active' : '' }}" href="{{ route('staff.bookings') }}">
-                        Danh sách đặt vé
+                        Xem danh sách vé
                     </a>
                     <a class="nav-link {{ request()->routeIs('staff.tickets*') ? 'active' : '' }}" href="{{ route('staff.tickets') }}">
-                        Tra cứu & Soát vé
+                        Tra cứu / Soát vé
                     </a>
 
                     <hr class="border-secondary my-3">

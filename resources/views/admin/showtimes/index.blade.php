@@ -40,6 +40,7 @@
                     <td>{{ \Carbon\Carbon::parse($showtime->end_time)->format('H:i - d/m/Y') }}</td>
                     <td>{{ number_format($showtime->price_standard, 0, ',', '.') }} đ</td>
                     <td class="text-end">
+                        <a href="{{ route('admin.showtimes.show', $showtime->id) }}" class="btn btn-sm btn-outline-info me-1">Chi tiết</a>
                         <a href="{{ route('admin.showtimes.edit', $showtime->id) }}" class="btn btn-sm btn-outline-primary me-1">Sửa</a>
                         <form action="{{ route('admin.showtimes.destroy', $showtime->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa lịch chiếu này?')">
                             @csrf

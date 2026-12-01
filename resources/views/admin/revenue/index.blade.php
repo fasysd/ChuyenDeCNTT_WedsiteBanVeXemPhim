@@ -12,10 +12,10 @@
 
 {{-- Bộ lọc thống kê --}}
 <div class="card p-3 mb-4">
-    <form method="GET" action="{{ route('admin.revenue.index') }}" class="row g-2 align-items-end">
+    <form method="GET" action="{{ route('admin.revenue.index') }}" id="revenueFilterForm" class="row g-2 align-items-end">
         <div class="col-md-3">
             <label class="form-label text-muted small mb-1">Khoảng thời gian:</label>
-            <select name="period" class="form-select form-select-sm" onchange="this.form.submit()">
+            <select name="period" id="periodSelect" class="form-select form-select-sm">
                 <option value="today" {{ $selectedPeriod === 'today' ? 'selected' : '' }}>Hôm nay</option>
                 <option value="this_week" {{ $selectedPeriod === 'this_week' ? 'selected' : '' }}>Tuần này</option>
                 <option value="this_month" {{ $selectedPeriod === 'this_month' ? 'selected' : '' }}>Tháng này</option>
@@ -38,12 +38,12 @@
 
         <div class="col-md-2">
             <label class="form-label text-muted small mb-1">Từ ngày:</label>
-            <input type="date" name="from_date" class="form-control form-control-sm" value="{{ $fromDate }}">
+            <input type="date" name="from_date" id="fromDateInput" class="form-control form-control-sm" value="{{ $fromDate }}">
         </div>
 
         <div class="col-md-2">
             <label class="form-label text-muted small mb-1">Đến ngày:</label>
-            <input type="date" name="to_date" class="form-control form-control-sm" value="{{ $toDate }}">
+            <input type="date" name="to_date" id="toDateInput" class="form-control form-control-sm" value="{{ $toDate }}">
         </div>
 
         <div class="col-md-2 d-flex gap-1">
@@ -61,7 +61,7 @@
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <div class="stat-card p-3 rounded border-success">
-            <div class="text-success small fw-bold">💰 Doanh thu thuần (Thực nhận)</div>
+            <div class="text-success small fw-bold">💰 Doanh thu thuần</div>
             <div class="fs-4 fw-bold text-success mt-1">
                 {{ number_format($netRevenue, 0, ',', '.') }} đ
             </div>
@@ -71,7 +71,7 @@
 
     <div class="col-md-3">
         <div class="stat-card p-3 rounded">
-            <div class="text-muted small">💵 Tổng doanh thu gộp</div>
+            <div class="text-muted small">💵 Doanh thu gộp</div>
             <div class="fs-4 fw-bold text-white mt-1">
                 {{ number_format($grossRevenue, 0, ',', '.') }} đ
             </div>
@@ -81,7 +81,7 @@
 
     <div class="col-md-2">
         <div class="stat-card p-3 rounded border-danger">
-            <div class="text-danger small fw-bold">💸 Đã hoàn lại</div>
+            <div class="text-danger small fw-bold">💸 Tổng tiền đã hoàn</div>
             <div class="fs-4 fw-bold text-danger mt-1">
                 {{ number_format($totalRefundAmount, 0, ',', '.') }} đ
             </div>
@@ -91,7 +91,7 @@
 
     <div class="col-md-2">
         <div class="stat-card p-3 rounded border-info">
-            <div class="text-info small fw-bold">🎟️ Vé bán thành công</div>
+            <div class="text-info small fw-bold">🎟️ Tổng số vé đã bán</div>
             <div class="fs-4 fw-bold text-info mt-1">
                 {{ number_format($totalTicketsSold) }}
             </div>
@@ -101,7 +101,7 @@
 
     <div class="col-md-2">
         <div class="stat-card p-3 rounded border-primary">
-            <div class="text-primary small fw-bold">📦 Đơn đặt vé</div>
+            <div class="text-primary small fw-bold">📦 Tổng số đơn hàng thành công</div>
             <div class="fs-4 fw-bold text-primary mt-1">
                 {{ number_format($totalPaidBookings) }}
             </div>
@@ -237,6 +237,50 @@
         {{ $payments->links() }}
     </div>
 </div>
+
+<script>
+    (function () {
+        const periodSelect = document.getElementById('periodSelect');
+        const fromDateInput = document.getElementById('fromDateInput');
+        const toDateInput = document.getElementById('toDateInput');
+        const filterForm = document.getElementById('revenueFilterForm');
+
+        if (periodSelect && fromDateInput && toDateInput && filterForm) {
+            const fmt = (d) => {
+                const pad = (n) => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+            };
+
+            periodSelect.addEventListener('change', function () {
+                const now = new Date();
+                let start = '';
+                let end = '';
+
+                if (this.value === 'today') {
+                    start = fmt(now);
+                    end = fmt(now);
+                } else if (this.value === 'this_week') {
+                    const day = now.getDay();
+                    const diffToMonday = day === 0 ? -6 : 1 - day;
+                    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+                    const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+                    start = fmt(monday);
+                    end = fmt(sunday);
+                } else if (this.value === 'this_month') {
+                    start = fmt(new Date(now.getFullYear(), now.getMonth(), 1));
+                    end = fmt(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+                } else if (this.value === 'this_year') {
+                    start = fmt(new Date(now.getFullYear(), 0, 1));
+                    end = fmt(new Date(now.getFullYear(), 11, 31));
+                }
+
+                fromDateInput.value = start;
+                toDateInput.value = end;
+                filterForm.submit();
+            });
+        }
+    })();
+</script>
 
 {{-- Script biểu đồ Chart.js --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
